@@ -1,5 +1,15 @@
 import type { MetadataRoute } from "next";
+import { products } from "@/data/products";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: "https://koratexmorteroseco.com", changeFrequency: "monthly", priority: 1 }];
+  const siteUrl = "https://koratex.vercel.app";
+
+  return [
+    { url: siteUrl, changeFrequency: "monthly", priority: 1 },
+    ...products.map(({ slug }) => ({
+      url: `${siteUrl}/productos/${slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+  ];
 }

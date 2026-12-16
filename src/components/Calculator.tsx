@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import type { QuoteSelection } from "./PurchaseTools";
 import { products } from "@/data/products";
 
 const carateoTable = [
@@ -23,43 +23,27 @@ const carateoTable = [
 ];
 const jointWidths = [2, 3, 5, 6, 8, 10, 12];
 
-export function Calculator() {
-  const [area, setArea] = useState(20);
-  const [productSlug, setProductSlug] = useState(products[0].slug);
+export function Calculator({ initialSlug, onQuote }: { initialSlug: string; onQuote: (quote: QuoteSelection) => void }) {
+  const [area, setArea] = useState("20");
+  const [slug, setSlug] = useState(initialSlug);
   const [presentation, setPresentation] = useState(0);
   const [tile, setTile] = useState(9);
   const [joint, setJoint] = useState(1);
-  const product = products.find(({ slug }) => slug === productSlug) ?? products[0];
+  const product = products.find(p => p.slug === slug) ?? products[0];
+  const isGrout = product.slug === "carateo-koratex";
   const coverage = product.coverage[presentation];
-  const carateoConsumption = carateoTable[tile].values[joint];
-  const units = useMemo(() => {
-    if (productSlug === "carateo-koratex") return Math.ceil((area * carateoConsumption) / 2000);
-    return coverage ? Math.ceil(area / coverage.area) : null;
-  }, [area, carateoConsumption, coverage, productSlug]);
-
-  return (
-    <section className="calculator-section section-pad" id="calculadora" aria-labelledby="calc-heading">
-      <div className="calc-intro"><div className="eyebrow"><span /> PLANIFICA TU COMPRA</div><h2 id="calc-heading">Lleva a tu obra<br /><em>lo que necesita.</em></h2><p>Calcula unidades por área y presentación. Para Carateo, ajusta el formato de la pieza y el ancho de junta.</p><span className="calc-note">Estimación según los rendimientos publicados en el catálogo KORATEX. El consumo real puede cambiar según el soporte, el espesor y la aplicación.</span></div>
-      <div className="calculator">
-        <div className="calc-top"><span>CALCULADORA DE PRODUCTO</span><span className="calc-icon">✳</span></div>
-        <label htmlFor="calc-product">¿Qué vas a aplicar?</label>
-        <select className="calc-select" id="calc-product" value={productSlug} onChange={(event) => { setProductSlug(event.target.value); setPresentation(0); }}>
-          {products.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
-        </select>
-        <label className="area-label" htmlFor="area-number">Área de la superficie <span>m²</span></label>
-        <div className="range-value"><input id="area-number" aria-label="Área en metros cuadrados" type="number" min="1" max="100000" value={area} onChange={(event) => setArea(Math.max(1, Number(event.target.value) || 1))} /><small>m²</small></div>
-        <input aria-label="Ajustar área" id="area-slider" type="range" min="1" max="500" value={Math.min(area, 500)} onChange={(event) => setArea(Number(event.target.value))} />
-        <div className="range-ends"><span>1 m²</span><span>500 m²</span></div>
-        {productSlug === "carateo-koratex" ? <>
-          <div className="carateo-fields"><label htmlFor="tile-size">Formato de la pieza<select className="calc-select" id="tile-size" value={tile} onChange={(event) => setTile(Number(event.target.value))}>{carateoTable.map((row, index) => <option key={row.size} value={index}>{row.size}</option>)}</select></label><label htmlFor="joint-width">Ancho de junta<select className="calc-select" id="joint-width" value={joint} onChange={(event) => setJoint(Number(event.target.value))}>{jointWidths.map((width, index) => <option key={width} value={index}>{width} mm</option>)}</select></label></div>
-          <p className="calc-source">Consumo de catálogo: {carateoConsumption.toLocaleString("es-VE")} g/m² · bolsa de 2 kg</p>
-        </> : <>
-          <label className="coverage-label" htmlFor="presentation">Presentación <span>Rendimiento: {coverage?.area} m² / unidad</span></label>
-          <select className="calc-select" id="presentation" value={presentation} onChange={(event) => setPresentation(Number(event.target.value))}>{product.coverage.map((item, index) => <option key={item.presentation} value={index}>{item.presentation}</option>)}</select>
-        </>}
-        <div className="calc-result" aria-live="polite"><div><small>UNIDADES ESTIMADAS</small><strong>{units ?? "—"}</strong></div><span>{productSlug === "carateo-koratex" ? `Bolsa de 2 kg · junta ${jointWidths[joint]} mm · pieza ${carateoTable[tile].size}` : coverage?.note}<br />Redondeo a unidades completas.</span></div>
-        <Link href={`/productos/${product.slug}`} className="calc-cta">Ver ficha de {product.name} <ArrowRight size={15} /></Link>
-      </div>
-    </section>
-  );
+  const consumption = carateoTable[tile].values[joint];
+  const meters = Number(area);
+  const valid = Number.isFinite(meters) && meters >= 1 && meters <= 500;
+  const units = valid ? Math.ceil(isGrout ? meters * consumption / 2000 : meters / coverage.area) : null;
+  const pack = isGrout ? "Bolsa de 2 kg" : coverage.presentation;
+  return <section className="calculator wrap" id="calculadora" aria-labelledby="calc-title">
+    <div className="calc-intro"><p className="family">Calculadora de rendimiento</p><h2 id="calc-title">¿Cuánto material necesitas?</h2><p>Elige una presentación e introduce los metros cuadrados de la superficie.</p></div>
+    <div className="calc-sheet"><div className="fields"><label>Producto<select id="calc-product" value={slug} onChange={e => {setSlug(e.target.value); setPresentation(0);}}>{products.map(p => <option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>
+      <label>Área de la superficie (m²)<input id="area" type="number" min="1" max="500" step="any" inputMode="decimal" value={area} aria-invalid={!valid} aria-describedby="estimate" onChange={e => setArea(e.target.value)} /></label>
+      <div id="spec-input">{isGrout ? <><label>Formato de la pieza<select id="tile" value={tile} onChange={e => setTile(Number(e.target.value))}>{carateoTable.map((row,i) => <option key={row.size} value={i}>{row.size}</option>)}</select></label><label>Ancho de junta<select id="joint" value={joint} onChange={e => setJoint(Number(e.target.value))}>{jointWidths.map((w,i) => <option key={w} value={i}>{w} mm</option>)}</select></label></> : <label>Presentación<select id="presentation" value={presentation} onChange={e => setPresentation(Number(e.target.value))}>{product.coverage.map((c,i) => <option key={c.presentation} value={i}>{c.presentation}</option>)}</select></label>}</div></div>
+      <div className="calc-total" aria-live="polite"><div><strong id="total">{units ?? "—"}</strong><span>{valid ? (units===1 ? "unidad estimada" : "unidades estimadas") : ""}</span></div><p id="estimate">{valid ? `${isGrout ? `${consumption} g/m² · bolsa de 2 kg.` : coverage.note} El consumo puede variar según el soporte y la aplicación.` : "Introduce un área entre 1 y 500 m²."}</p></div>
+      <div className="actions">{units !== null && <a className="textlink" id="quote-result" href="#contacto" onClick={() => onQuote({slug, units, presentation:pack})}>Cotizar esta cantidad <span aria-hidden="true">→</span></a>}<Link className="secondary" href={`/productos/${slug}`}>Ver ficha</Link></div>
+    </div>
+  </section>;
 }

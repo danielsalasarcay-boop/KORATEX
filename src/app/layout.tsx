@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 
 const siteDescription = "Materiales y soluciones para construir en Venezuela. Explora morteros, adhesivos, estucos, pinturas e impermeabilizantes KORATEX.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://koratexmorteroseco.com"),
+  metadataBase: new URL("https://koratex.vercel.app"),
   title: {
     default: "KORATEX | Tecnología para construir",
     template: "%s | KORATEX",
@@ -25,8 +27,6 @@ export const metadata: Metadata = {
     images: [{ url: "/img/obra/hero-koratex.webp", width: 1800, height: 1000, alt: "Maestro aplicando mortero en una obra KORATEX" }],
   },
   twitter: { card: "summary_large_image", title: "KORATEX | Tecnología para construir", description: siteDescription, images: ["/img/obra/hero-koratex.webp"] },
-  alternates: { languages: { "es-VE": "/" } },
-  icons: { icon: [{ url: "/icon.png", sizes: "64x64", type: "image/png" }], apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }] },
 };
 
 export const viewport: Viewport = {
@@ -39,7 +39,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es-VE">
-      <body>{children}</body>
+      <head><link rel="preload" href="/fonts/anton.ttf" as="font" type="font/ttf" crossOrigin="anonymous" /><link rel="preload" href="/fonts/montserrat.ttf" as="font" type="font/ttf" crossOrigin="anonymous" /></head>
+      <body><a className="skip" href="#contenido">Saltar al contenido</a><div className="site-frame"><div id="site"><SiteHeader />{children}<SiteFooter /></div></div></body>
     </html>
   );
 }
