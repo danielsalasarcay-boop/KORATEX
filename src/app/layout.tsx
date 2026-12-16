@@ -22,11 +22,11 @@ export const metadata: Metadata = {
     siteName: "KORATEX",
     title: "KORATEX | Tecnología para construir",
     description: siteDescription,
-    images: [{ url: "/img/obra/obra-ladrillo.webp", width: 1335, height: 700, alt: "KORATEX: materiales que dan forma al futuro" }],
+    images: [{ url: "/img/obra/hero-koratex.webp", width: 1800, height: 1000, alt: "Maestro aplicando mortero en una obra KORATEX" }],
   },
-  twitter: { card: "summary_large_image", title: "KORATEX | Tecnología para construir", description: siteDescription, images: ["/img/obra/obra-ladrillo.webp"] },
+  twitter: { card: "summary_large_image", title: "KORATEX | Tecnología para construir", description: siteDescription, images: ["/img/obra/hero-koratex.webp"] },
   alternates: { languages: { "es-VE": "/" } },
-  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }] },
+  icons: { icon: [{ url: "/icon.png", sizes: "64x64", type: "image/png" }], apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }] },
 };
 
 export const viewport: Viewport = {
